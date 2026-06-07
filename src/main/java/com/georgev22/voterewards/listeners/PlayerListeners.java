@@ -1,9 +1,8 @@
 package com.georgev22.voterewards.listeners;
 
-import com.cryptomorin.xseries.XMaterial;
-import com.cryptomorin.xseries.XSound;
 import com.georgev22.library.minecraft.BukkitMinecraftUtils;
 import com.georgev22.voterewards.VoteReward;
+import com.georgev22.voterewards.utilities.BukkitCompatibility;
 import com.georgev22.voterewards.utilities.OptionsUtil;
 import com.georgev22.voterewards.utilities.Updater;
 import com.georgev22.voterewards.utilities.player.VotePartyUtils;
@@ -20,12 +19,12 @@ import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
 import java.io.IOException;
 import java.util.EnumSet;
-import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
@@ -126,20 +125,26 @@ public class PlayerListeners implements Listener {
 
     @EventHandler
     public void onPlayerInteract(PlayerInteractEvent event) {
+        if (!OptionsUtil.VOTEPARTY.getBooleanValue() || !OptionsUtil.VOTEPARTY_CRATE.getBooleanValue()) {
+            return;
+        }
+
         if (!clicks.contains(event.getAction())) {
             return;
         }
 
-        final Player player = event.getPlayer();
-        //noinspection deprecation
-        final ItemStack item = player.getInventory().getItemInHand();
-
-        if (item.getType() != XMaterial.matchXMaterial(Objects.requireNonNull(OptionsUtil.VOTEPARTY_CRATE_ITEM.getStringValue()))
-                .orElseThrow()
-                .parseMaterial()) {
+        final ItemStack item = event.getItem();
+        if (item == null || item.getType().isAir()) {
             return;
         }
 
+        final Material crateMaterial = BukkitCompatibility.matchMaterial(
+                OptionsUtil.VOTEPARTY_CRATE_ITEM.getStringValue()).orElse(null);
+        if (crateMaterial == null || item.getType() != crateMaterial) {
+            return;
+        }
+
+        final Player player = event.getPlayer();
         final ItemMeta meta = item.getItemMeta();
 
         if (!(meta != null && meta.hasDisplayName())) {
@@ -166,22 +171,11 @@ public class PlayerListeners implements Listener {
         VotePartyUtils.chooseRandom(player, OptionsUtil.VOTEPARTY_RANDOM.getBooleanValue());
 
         if (OptionsUtil.VOTEPARTY_SOUND_CRATE.getBooleanValue()) {
-            if (BukkitMinecraftUtils.MinecraftVersion.getCurrentVersion().isBelow(BukkitMinecraftUtils.MinecraftVersion.V1_12_R1)) {
-                Objects.requireNonNull(player.getPlayer()).playSound(player.getPlayer().getLocation(), Objects.requireNonNull(XSound
-                                .matchXSound(OptionsUtil.SOUND_CRATE_OPEN.getStringValue()).orElseThrow().parseSound()),
-                        1000, 1);
-                if (OptionsUtil.DEBUG_OTHER.getBooleanValue()) {
-                    BukkitMinecraftUtils.debug(voteReward.getName(), voteReward.getVersion(), "========================================================");
-                    BukkitMinecraftUtils.debug(voteReward.getName(), voteReward.getVersion(), "SoundCategory doesn't exists in versions below 1.12");
-                    BukkitMinecraftUtils.debug(voteReward.getName(), voteReward.getVersion(), "SoundCategory doesn't exists in versions below 1.12");
-                    BukkitMinecraftUtils.debug(voteReward.getName(), voteReward.getVersion(), "========================================================");
-                }
-            } else {
-                Objects.requireNonNull(player.getPlayer()).playSound(player.getPlayer().getLocation(), Objects.requireNonNull(XSound
-                                .matchXSound(OptionsUtil.SOUND_CRATE_OPEN.getStringValue()).orElseThrow().parseSound()),
-                        org.bukkit.SoundCategory.valueOf(OptionsUtil.SOUND_CRATE_OPEN_CHANNEL.getStringValue()),
-                        1000, 1);
-            }
+            BukkitCompatibility.playSound(player,
+                    OptionsUtil.SOUND_CRATE_OPEN.getStringValue(),
+                    OptionsUtil.SOUND_CRATE_OPEN_CHANNEL.getStringValue(),
+                    1000,
+                    1);
         }
 
         event.setCancelled(true);

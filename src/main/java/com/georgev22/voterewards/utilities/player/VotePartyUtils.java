@@ -1,7 +1,5 @@
 package com.georgev22.voterewards.utilities.player;
 
-import com.cryptomorin.xseries.XMaterial;
-import com.cryptomorin.xseries.XSound;
 import com.georgev22.library.maps.HashObjectMap;
 import com.georgev22.library.maps.ObjectMap;
 import com.georgev22.library.minecraft.BukkitMinecraftUtils;
@@ -10,6 +8,7 @@ import com.georgev22.library.utilities.Utils;
 import com.georgev22.library.yaml.configmanager.CFG;
 import com.georgev22.library.yaml.file.FileConfiguration;
 import com.georgev22.voterewards.VoteReward;
+import com.georgev22.voterewards.utilities.BukkitCompatibility;
 import com.georgev22.voterewards.utilities.MessagesUtil;
 import com.georgev22.voterewards.utilities.OptionsUtil;
 import com.georgev22.voterewards.utilities.Regions;
@@ -17,6 +16,7 @@ import com.georgev22.voterewards.utilities.configmanager.FileManager;
 import com.google.common.collect.Lists;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -135,22 +135,11 @@ public class VotePartyUtils {
                 if (OptionsUtil.VOTEPARTY_CRATE.getBooleanValue()) {
                     if (player.isOnline()) {
                         if (OptionsUtil.VOTEPARTY_SOUND_START.getBooleanValue()) {
-                            if (BukkitMinecraftUtils.MinecraftVersion.getCurrentVersion().isBelow(BukkitMinecraftUtils.MinecraftVersion.V1_12_R1)) {
-                                if (OptionsUtil.DEBUG_OTHER.getBooleanValue()) {
-                                    BukkitMinecraftUtils.debug(voteReward.getName(), voteReward.getVersion(), "========================================================");
-                                    BukkitMinecraftUtils.debug(voteReward.getName(), voteReward.getVersion(), "SoundCategory doesn't exists in versions below 1.12");
-                                    BukkitMinecraftUtils.debug(voteReward.getName(), voteReward.getVersion(), "SoundCategory doesn't exists in versions below 1.12");
-                                    BukkitMinecraftUtils.debug(voteReward.getName(), voteReward.getVersion(), "========================================================");
-                                }
-                                Objects.requireNonNull(player.getPlayer()).playSound(player.getPlayer().getLocation(), Objects.requireNonNull(XSound
-                                                .matchXSound(OptionsUtil.SOUND_VOTEPARTY_START.getStringValue()).orElseThrow().parseSound()),
-                                        1000, 1);
-                            } else {
-                                Objects.requireNonNull(player.getPlayer()).playSound(player.getPlayer().getLocation(), Objects.requireNonNull(XSound
-                                                .matchXSound(OptionsUtil.SOUND_VOTEPARTY_START.getStringValue()).orElseThrow().parseSound()),
-                                        org.bukkit.SoundCategory.valueOf(OptionsUtil.SOUND_VOTEPARTY_START_CHANNEL.getStringValue()),
-                                        1000, 1);
-                            }
+                            BukkitCompatibility.playSound(Objects.requireNonNull(player.getPlayer()),
+                                    OptionsUtil.SOUND_VOTEPARTY_START.getStringValue(),
+                                    OptionsUtil.SOUND_VOTEPARTY_START_CHANNEL.getStringValue(),
+                                    1000,
+                                    1);
                         }
                         if (isInLocation(Objects.requireNonNull(player.getPlayer()).getLocation())) {
                             userData.voteparty(userData.voteparty() + 1);
@@ -221,16 +210,16 @@ public class VotePartyUtils {
      */
     public static @NotNull
     ItemStack crate(int amount) {
-        ItemStack itemStack = new ItemStack(
-                Objects.requireNonNull(
-                        XMaterial.matchXMaterial(
-                                Objects.requireNonNull(OptionsUtil.VOTEPARTY_CRATE_ITEM.getStringValue())).orElseThrow().parseMaterial()));
+        ItemStack itemStack = new ItemStack(BukkitCompatibility.matchMaterialOrDefault(
+                OptionsUtil.VOTEPARTY_CRATE_ITEM.getStringValue(), Material.PISTON));
         ItemMeta itemMeta = itemStack.getItemMeta();
-        //noinspection deprecation
-        itemMeta.setDisplayName(BukkitMinecraftUtils.colorize(OptionsUtil.VOTEPARTY_CRATE_NAME.getStringValue()));
-        //noinspection deprecation
-        itemMeta.setLore(BukkitMinecraftUtils.colorize(OptionsUtil.VOTEPARTY_CRATE_LORES.getStringList()));
-        itemStack.setItemMeta(itemMeta);
+        if (itemMeta != null) {
+            //noinspection deprecation
+            itemMeta.setDisplayName(BukkitMinecraftUtils.colorize(OptionsUtil.VOTEPARTY_CRATE_NAME.getStringValue()));
+            //noinspection deprecation
+            itemMeta.setLore(BukkitMinecraftUtils.colorize(OptionsUtil.VOTEPARTY_CRATE_LORES.getStringList()));
+            itemStack.setItemMeta(itemMeta);
+        }
         itemStack.setAmount(amount);
         return itemStack;
     }

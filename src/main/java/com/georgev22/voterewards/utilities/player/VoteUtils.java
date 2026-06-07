@@ -1,7 +1,5 @@
 package com.georgev22.voterewards.utilities.player;
 
-import com.cryptomorin.xseries.XSound;
-import com.cryptomorin.xseries.messages.Titles;
 import com.georgev22.library.maps.ConcurrentObjectMap;
 import com.georgev22.library.maps.HashObjectMap;
 import com.georgev22.library.maps.LinkedObjectMap;
@@ -13,6 +11,7 @@ import com.georgev22.library.yaml.ConfigurationSection;
 import com.georgev22.library.yaml.configmanager.CFG;
 import com.georgev22.library.yaml.file.FileConfiguration;
 import com.georgev22.voterewards.VoteReward;
+import com.georgev22.voterewards.utilities.BukkitCompatibility;
 import com.georgev22.voterewards.utilities.MessagesUtil;
 import com.georgev22.voterewards.utilities.OptionsUtil;
 import com.georgev22.voterewards.utilities.configmanager.FileManager;
@@ -78,7 +77,7 @@ public record VoteUtils(User user) {
         Player player = offlinePlayer.getPlayer();
 
         if (OptionsUtil.VOTE_TITLE.getBooleanValue()) {
-            Titles.sendTitle(player,
+            BukkitCompatibility.sendTitle(player,
                     BukkitMinecraftUtils.colorize(MessagesUtil.VOTE_TITLE.getMessages()[0]).replace("%player%", user.name()),
                     BukkitMinecraftUtils.colorize(MessagesUtil.VOTE_SUBTITLE.getMessages()[0]).replace("%player%", user.name()));
         }
@@ -154,28 +153,11 @@ public record VoteUtils(User user) {
 
         // PLAY SOUND
         if (OptionsUtil.SOUND.getBooleanValue()) {
-            if (BukkitMinecraftUtils.MinecraftVersion.getCurrentVersion().isBelow(BukkitMinecraftUtils.MinecraftVersion.V1_12_R1)) {
-                player.playSound(
-                        player.getLocation(),
-                        Objects.requireNonNull(XSound.matchXSound(
-                                OptionsUtil.SOUND_VOTE.getStringValue()
-                        ).orElseThrow().parseSound()),
-                        1000, 1);
-                if (OptionsUtil.DEBUG_OTHER.getBooleanValue()) {
-                    BukkitMinecraftUtils.debug(voteReward.getName(), voteReward.getVersion(), "========================================================");
-                    BukkitMinecraftUtils.debug(voteReward.getName(), voteReward.getVersion(), "SoundCategory doesn't exists in versions below 1.12");
-                    BukkitMinecraftUtils.debug(voteReward.getName(), voteReward.getVersion(), "SoundCategory doesn't exists in versions below 1.12");
-                    BukkitMinecraftUtils.debug(voteReward.getName(), voteReward.getVersion(), "========================================================");
-                }
-            } else {
-                player.playSound(
-                        player.getLocation(),
-                        Objects.requireNonNull(XSound.matchXSound(
-                                OptionsUtil.SOUND_VOTE.getStringValue()
-                        ).orElseThrow().parseSound()),
-                        org.bukkit.SoundCategory.valueOf(OptionsUtil.SOUND_VOTE_CHANNEL.getStringValue()),
-                        1000, 1);
-            }
+            BukkitCompatibility.playSound(player,
+                    OptionsUtil.SOUND_VOTE.getStringValue(),
+                    OptionsUtil.SOUND_VOTE_CHANNEL.getStringValue(),
+                    1000,
+                    1);
         }
 
         if (OptionsUtil.DAILY.getBooleanValue()) {

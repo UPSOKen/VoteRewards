@@ -1,18 +1,19 @@
 package com.georgev22.voterewards.utilities;
 
-import com.cryptomorin.xseries.XMaterial;
-import com.georgev22.library.minecraft.inventory.ItemBuilder;
+import com.georgev22.library.minecraft.BukkitMinecraftUtils;
 import com.georgev22.library.utilities.Color;
 import com.georgev22.voterewards.VoteReward;
 import com.google.common.collect.Lists;
+import org.bukkit.Material;
+import org.bukkit.enchantments.Enchantment;
+import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.UnmodifiableView;
 
 import java.util.*;
-
-import static com.georgev22.library.utilities.Utils.Assertions.notNull;
 
 public enum OptionsUtil {
 
@@ -274,15 +275,26 @@ public enum OptionsUtil {
             if (mainPlugin.getConfig().get(getPath()) == null) {
                 return (ItemStack) getDefaultValue();
             }
-            ItemBuilder itemBuilder = new ItemBuilder(
-                    notNull("Material", Objects.requireNonNull(XMaterial.valueOf(mainPlugin.getConfig().getString(getPath() + ".item")).parseMaterial())))
-                    .amount(mainPlugin.getConfig().getInt(getPath() + ".amount"))
-                    .title(mainPlugin.getConfig().getString(getPath() + ".title"))
-                    .lores(mainPlugin.getConfig().getStringList(getPath() + ".lores"))
-                    .showAllAttributes(
-                            mainPlugin.getConfig().getBoolean(getPath() + ".show all attributes"))
-                    .glow(mainPlugin.getConfig().getBoolean(getPath() + ".glow"));
-            return itemBuilder.build();
+            final ItemStack fallback = getDefaultValue() instanceof ItemStack ? (ItemStack) getDefaultValue() : new ItemStack(Material.STONE);
+            final Material material = BukkitCompatibility.matchMaterialOrDefault(
+                    mainPlugin.getConfig().getString(getPath() + ".item"), fallback.getType());
+            final ItemStack itemStack = new ItemStack(material, Math.max(1, mainPlugin.getConfig().getInt(getPath() + ".amount", 1)));
+            final ItemMeta itemMeta = itemStack.getItemMeta();
+            if (itemMeta != null) {
+                //noinspection deprecation
+                itemMeta.setDisplayName(BukkitMinecraftUtils.colorize(mainPlugin.getConfig().getString(getPath() + ".title")));
+                //noinspection deprecation
+                itemMeta.setLore(BukkitMinecraftUtils.colorize(mainPlugin.getConfig().getStringList(getPath() + ".lores")));
+                if (!mainPlugin.getConfig().getBoolean(getPath() + ".show all attributes")) {
+                    itemMeta.addItemFlags(ItemFlag.values());
+                }
+                if (mainPlugin.getConfig().getBoolean(getPath() + ".glow")) {
+                    itemMeta.addEnchant(Enchantment.DURABILITY, 1, true);
+                    itemMeta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
+                }
+                itemStack.setItemMeta(itemMeta);
+            }
+            return itemStack;
         }
     }
 

@@ -5,13 +5,13 @@ import com.georgev22.library.maps.ObjectMap;
 import com.georgev22.library.minecraft.BukkitMinecraftUtils;
 import com.georgev22.library.minecraft.inventory.CustomItemInventory;
 import com.georgev22.library.minecraft.inventory.IPagedInventory;
-import com.georgev22.library.minecraft.inventory.ItemBuilder;
 import com.georgev22.library.minecraft.inventory.NavigationRow;
 import com.georgev22.library.minecraft.inventory.handlers.PagedInventoryCustomNavigationHandler;
 import com.georgev22.library.minecraft.inventory.navigationitems.*;
 import com.georgev22.library.scheduler.SchedulerManager;
 import com.georgev22.library.yaml.ConfigurationSection;
 import com.georgev22.voterewards.VoteReward;
+import com.georgev22.voterewards.utilities.BukkitCompatibility;
 import com.georgev22.voterewards.utilities.configmanager.FileManager;
 import com.georgev22.voterewards.utilities.player.VoteUtils;
 import com.google.common.collect.Lists;
@@ -47,11 +47,9 @@ public class VoteTopInventory {
                     return;
                 }
                 for (String s : navigationConfigurationSection.getKeys(false)) {
-                    ItemStack itemStack = ItemBuilder.buildItemFromConfig(
-                                    fileManager.getVoteTopInventory().getFileConfiguration(),
-                                    "custom item.navigation." + s,
-                                    voteReward.getPagedInventoryAPI().getRegistrar().kryo())
-                            .build();
+                    ItemStack itemStack = BukkitCompatibility.buildItemFromConfig(
+                            fileManager.getVoteTopInventory().getFileConfiguration(),
+                            "custom item.navigation." + s);
                     CustomNavigationItem navigationItem = new CustomNavigationItem(itemStack, Integer.parseInt(s)) {
                         @Override
                         public void handleClick(PagedInventoryCustomNavigationHandler handler) {
@@ -67,27 +65,24 @@ public class VoteTopInventory {
                         .createPagedInventory(
                                 new NavigationRow(
                                         new NextNavigationItem(
-                                                ItemBuilder.buildItemFromConfig(
+                                                BukkitCompatibility.buildItemFromConfig(
                                                         fileManager.getVoteInventory().getFileConfiguration(),
-                                                        "navigation.next",
-                                                        voteReward.getPagedInventoryAPI().getRegistrar().kryo()
-                                                ).build(),
+                                                        "navigation.next"
+                                                ),
                                                 fileManager.getVoteInventory().getFileConfiguration().getInt("navigation.next.slot", 6)
                                         ),
                                         new PreviousNavigationItem(
-                                                ItemBuilder.buildItemFromConfig(
+                                                BukkitCompatibility.buildItemFromConfig(
                                                         fileManager.getVoteInventory().getFileConfiguration(),
-                                                        "navigation.back",
-                                                        voteReward.getPagedInventoryAPI().getRegistrar().kryo()
-                                                ).build(),
+                                                        "navigation.back"
+                                                ),
                                                 fileManager.getVoteInventory().getFileConfiguration().getInt("navigation.back.slot", 2)
                                         ),
                                         new CloseNavigationItem(
-                                                ItemBuilder.buildItemFromConfig(
+                                                BukkitCompatibility.buildItemFromConfig(
                                                         fileManager.getVoteInventory().getFileConfiguration(),
-                                                        "navigation.cancel",
-                                                        voteReward.getPagedInventoryAPI().getRegistrar().kryo()
-                                                ).build(),
+                                                        "navigation.cancel"
+                                                ),
                                                 fileManager.getVoteInventory().getFileConfiguration().getInt("navigation.cancel.slot", 4)
                                         ),
                                         navigationItemList.toArray(new NavigationItem[0])),
@@ -103,11 +98,9 @@ public class VoteTopInventory {
                     return;
                 }
                 for (String s : customItemGuiConfigurationSection.getKeys(false)) {
-                    ItemStack itemStack = ItemBuilder.buildItemFromConfig(
-                                    fileManager.getVoteTopInventory().getFileConfiguration(),
-                                    "custom item.gui." + s,
-                                    voteReward.getPagedInventoryAPI().getRegistrar().kryo())
-                            .build();
+                    ItemStack itemStack = BukkitCompatibility.buildItemFromConfig(
+                            fileManager.getVoteTopInventory().getFileConfiguration(),
+                            "custom item.gui." + s);
                     objectMap.append(Integer.parseInt(s), itemStack);
                 }
 
@@ -138,16 +131,14 @@ public class VoteTopInventory {
                             i++;
                         }
                     }
-                    inventory.setItem(i, ItemBuilder.buildItemFromConfig(
+                    inventory.setItem(i, BukkitCompatibility.buildItemFromConfig(
                                     fileManager.getVoteTopInventory().getFileConfiguration(),
                                     allTimeVotes ? "gui.player all" : "gui.player",
                                     new HashObjectMap<String, String>()
                                             .append("%votes%", String.valueOf(entry.getValue())),
                                     new HashObjectMap<String, String>()
                                             .append("%displayName%", entry.getKey()),
-                                    voteReward.getPagedInventoryAPI().getRegistrar().kryo())
-                            .skull(entry.getKey())
-                            .build());
+                                    entry.getKey()));
 
                     i++;
                 }
